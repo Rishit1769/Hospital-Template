@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
 import type { StaffRole } from "@/lib/staff.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/staff")({
@@ -41,88 +40,93 @@ const ROLE_HELP: Record<StaffRole, string> = {
   front_desk: "Appointment requests only",
 };
 
+type StaffRow = { email: string; role: StaffRole; created_at: string };
+
 function StaffManager() {
   const queryClient = useQueryClient();
   const { email: myEmail } = useStaff();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<StaffRole>("editor");
+  const [password, setPassword] = useState("");
 
   const staff = useQuery({
     queryKey: ["admin", "staff"],
     queryFn: async () => {
-      const [invites, active] = await Promise.all([
-        supabase.from("staff_invites").select("*").order("email"),
-        supabase.from("user_roles").select("id, email, role, user_id").order("email").order("id"),
-      ]);
-      if (invites.error) throw invites.error;
-      if (active.error) throw active.error;
-      return { invites: invites.data, active: active.data };
+      const response = await fetch("/api/admin/staff", { credentials: "same-origin" });
+      if (!response.ok) throw new Error("Could not load staff access.");
+      const result = (await response.json()) as { staff: StaffRow[] };
+      return result.staff;
     },
   });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin", "staff"] });
 
-  const invite = useMutation({
+  const add = useMutation({
     mutationFn: async () => {
-      const address = email.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new Error("Enter a valid email address.");
-      const { error } = await supabase.from("staff_invites").upsert({ email: address, role });
-      if (error) throw new Error("The invitation could not be saved.");
+      const response = await fetch("/api/admin/staff", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), role, password }),
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "The staff member could not be saved.");
     },
     onSuccess: async () => {
-      toast.success("Invitation saved. They get access the next time they sign in.");
+      toast.success("Saved. Share the email address and password with them privately.");
       setEmail("");
+      setPassword("");
       await refresh();
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "The invitation could not be saved."),
+    onError: (e) =>
+      toast.error(e instanceof Error ? e.message : "The staff member could not be saved."),
   });
 
-  const removeInvite = useMutation({
+  const remove = useMutation({
     mutationFn: async (address: string) => {
-      const { error } = await supabase.from("staff_invites").delete().eq("email", address);
-      if (error) throw error;
-    },
-    onSuccess: refresh,
-    onError: () => toast.error("The invitation could not be removed."),
-  });
-
-  const removeRole = useMutation({
-    mutationFn: async (input: { id: string; email: string | null }) => {
-      // Remove the invitation too, or the role would be granted again at next sign-in.
-      if (input.email) {
-        const invites = await supabase.from("staff_invites").delete().eq("email", input.email);
-        if (invites.error) throw invites.error;
-      }
-      const { error } = await supabase.from("user_roles").delete().eq("id", input.id);
-      if (error) throw error;
+      const response = await fetch(`/api/admin/staff?email=${encodeURIComponent(address)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      const result = (await response.json().catch(() => null)) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error ?? "Access could not be removed.");
     },
     onSuccess: async () => {
       toast.success("Access removed.");
       await refresh();
     },
-    onError: () => toast.error("Access could not be removed."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Access could not be removed."),
   });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    invite.mutate();
+    add.mutate();
   }
 
   return (
     <>
       <AdminPageTitle
         title="Staff access"
-        description="Invite colleagues by their Google email address and choose what they can do."
+        description="Add colleagues with their email address and a password, and choose what they can do. Adding an existing email address updates their role and password."
       />
 
-      <form onSubmit={onSubmit} className="grid max-w-3xl gap-4 border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end">
+      <form
+        onSubmit={onSubmit}
+        className="grid max-w-4xl gap-4 border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_11rem_minmax(0,1fr)_auto] sm:items-end"
+      >
         <div className="grid gap-2">
-          <Label htmlFor="invite-email">Email address</Label>
-          <Input id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Label htmlFor="staff-new-email">Email address</Label>
+          <Input
+            id="staff-new-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="invite-role">Role</Label>
+          <Label htmlFor="staff-new-role">Role</Label>
           <Select value={role} onValueChange={(v) => setRole(v as StaffRole)}>
-            <SelectTrigger id="invite-role">
+            <SelectTrigger id="staff-new-role">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -134,11 +138,22 @@ function StaffManager() {
             </SelectContent>
           </Select>
         </div>
-        <Button type="submit" disabled={invite.isPending}>
-          {invite.isPending ? <Loader2 className="animate-spin" /> : null}
-          Invite
+        <div className="grid gap-2">
+          <Label htmlFor="staff-new-password">Password (8+ characters)</Label>
+          <Input
+            id="staff-new-password"
+            type="text"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <Button type="submit" disabled={add.isPending}>
+          {add.isPending ? <Loader2 className="animate-spin" /> : null}
+          Add
         </Button>
-        <p className="text-xs text-muted-foreground sm:col-span-3">
+        <p className="text-xs text-muted-foreground sm:col-span-4">
           {ROLE_LABELS[role]}: {ROLE_HELP[role]}.
         </p>
       </form>
@@ -152,17 +167,22 @@ function StaffManager() {
           Staff access could not be loaded. Please refresh the page.
         </p>
       ) : (
-        <div className="mt-12 grid max-w-3xl gap-12">
+        <div className="mt-12 grid max-w-4xl gap-12">
           <section>
-            <h2 className="font-display text-xl tracking-[-0.02em] text-navy">People with access</h2>
-            {staff.data.active.length === 0 ? (
-              <p className="mt-4 text-muted-foreground">Nobody has signed in yet.</p>
+            <h2 className="font-display text-xl tracking-[-0.02em] text-navy">
+              People with access
+            </h2>
+            {staff.data.length === 0 ? (
+              <p className="mt-4 text-muted-foreground">No staff accounts yet.</p>
             ) : (
               <ul className="mt-4 divide-y divide-border border-y border-border bg-surface">
-                {staff.data.active.map((row) => (
-                  <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3">
+                {staff.data.map((row) => (
+                  <li
+                    key={row.email}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3"
+                  >
                     <div className="min-w-0">
-                      <p className="truncate text-navy">{row.email ?? "Unknown email"}</p>
+                      <p className="truncate text-navy">{row.email}</p>
                       <p className="text-sm text-muted-foreground">{ROLE_LABELS[row.role]}</p>
                     </div>
                     {row.email === myEmail ? (
@@ -171,9 +191,9 @@ function StaffManager() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Remove access for ${row.email ?? "this person"}`}
-                        disabled={removeRole.isPending}
-                        onClick={() => removeRole.mutate({ id: row.id, email: row.email })}
+                        aria-label={`Remove access for ${row.email}`}
+                        disabled={remove.isPending}
+                        onClick={() => remove.mutate(row.email)}
                       >
                         <Trash2 />
                       </Button>
@@ -182,35 +202,9 @@ function StaffManager() {
                 ))}
               </ul>
             )}
-          </section>
-          <section>
-            <h2 className="font-display text-xl tracking-[-0.02em] text-navy">Invitations</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              An invited person receives their role the first time they sign in with that Google account.
+            <p className="mt-4 text-sm text-muted-foreground">
+              Staff sign in at the staff sign-in page with their email address and password.
             </p>
-            {staff.data.invites.length === 0 ? (
-              <p className="mt-4 text-muted-foreground">No invitations.</p>
-            ) : (
-              <ul className="mt-4 divide-y divide-border border-y border-border bg-surface">
-                {staff.data.invites.map((row) => (
-                  <li key={row.email} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-navy">{row.email}</p>
-                      <p className="text-sm text-muted-foreground">{ROLE_LABELS[row.role]}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remove invitation for ${row.email}`}
-                      disabled={removeInvite.isPending || row.email === myEmail}
-                      onClick={() => removeInvite.mutate(row.email)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
         </div>
       )}

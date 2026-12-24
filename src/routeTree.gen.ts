@@ -34,6 +34,12 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminAppointmentsRouteImport } from './routes/_authenticated/admin.appointments'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated/admin.staff'
+import { Route as ApiAdminQueryRouteImport } from './routes/api/admin/query'
+import { Route as ApiAdminStaffRouteImport } from './routes/api/admin/staff'
+import { Route as ApiAdminUploadRouteImport } from './routes/api/admin/upload'
+import { Route as ApiStaffLoginRouteImport } from './routes/api/staff/login'
+import { Route as ApiStaffLogoutRouteImport } from './routes/api/staff/logout'
+import { Route as ApiStaffSessionRouteImport } from './routes/api/staff/session'
 import { Route as AuthenticatedAdminContentResourceRouteImport } from './routes/_authenticated/admin.content.$resource'
 import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
 
@@ -163,6 +169,36 @@ const AuthenticatedAdminStaffRoute = AuthenticatedAdminStaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const ApiAdminQueryRoute = ApiAdminQueryRouteImport.update({
+  id: '/api/admin/query',
+  path: '/api/admin/query',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminStaffRoute = ApiAdminStaffRouteImport.update({
+  id: '/api/admin/staff',
+  path: '/api/admin/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
+  id: '/api/admin/upload',
+  path: '/api/admin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStaffLoginRoute = ApiStaffLoginRouteImport.update({
+  id: '/api/staff/login',
+  path: '/api/staff/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStaffLogoutRoute = ApiStaffLogoutRouteImport.update({
+  id: '/api/staff/logout',
+  path: '/api/staff/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStaffSessionRoute = ApiStaffSessionRouteImport.update({
+  id: '/api/staff/session',
+  path: '/api/staff/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminContentResourceRoute =
   AuthenticatedAdminContentResourceRouteImport.update({
     id: '/content/$resource',
@@ -199,6 +235,12 @@ export interface FileRoutesByFullPath {
   '/admin/appointments': typeof AuthenticatedAdminAppointmentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/staff': typeof AuthenticatedAdminStaffRoute
+  '/api/admin/query': typeof ApiAdminQueryRoute
+  '/api/admin/staff': typeof ApiAdminStaffRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/staff/login': typeof ApiStaffLoginRoute
+  '/api/staff/logout': typeof ApiStaffLogoutRoute
+  '/api/staff/session': typeof ApiStaffSessionRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -226,6 +268,12 @@ export interface FileRoutesByTo {
   '/admin/appointments': typeof AuthenticatedAdminAppointmentsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/staff': typeof AuthenticatedAdminStaffRoute
+  '/api/admin/query': typeof ApiAdminQueryRoute
+  '/api/admin/staff': typeof ApiAdminStaffRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/staff/login': typeof ApiStaffLoginRoute
+  '/api/staff/logout': typeof ApiStaffLogoutRoute
+  '/api/staff/session': typeof ApiStaffSessionRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -256,6 +304,12 @@ export interface FileRoutesById {
   '/_authenticated/admin/appointments': typeof AuthenticatedAdminAppointmentsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/staff': typeof AuthenticatedAdminStaffRoute
+  '/api/admin/query': typeof ApiAdminQueryRoute
+  '/api/admin/staff': typeof ApiAdminStaffRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/staff/login': typeof ApiStaffLoginRoute
+  '/api/staff/logout': typeof ApiStaffLogoutRoute
+  '/api/staff/session': typeof ApiStaffSessionRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/content/$resource': typeof AuthenticatedAdminContentResourceRoute
   '/api/public/media/$': typeof ApiPublicMediaSplatRoute
@@ -286,6 +340,12 @@ export interface FileRouteTypes {
     | '/admin/appointments'
     | '/admin/settings'
     | '/admin/staff'
+    | '/api/admin/query'
+    | '/api/admin/staff'
+    | '/api/admin/upload'
+    | '/api/staff/login'
+    | '/api/staff/logout'
+    | '/api/staff/session'
     | '/admin/'
     | '/admin/content/$resource'
     | '/api/public/media/$'
@@ -313,6 +373,12 @@ export interface FileRouteTypes {
     | '/admin/appointments'
     | '/admin/settings'
     | '/admin/staff'
+    | '/api/admin/query'
+    | '/api/admin/staff'
+    | '/api/admin/upload'
+    | '/api/staff/login'
+    | '/api/staff/logout'
+    | '/api/staff/session'
     | '/admin'
     | '/admin/content/$resource'
     | '/api/public/media/$'
@@ -342,6 +408,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/appointments'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/staff'
+    | '/api/admin/query'
+    | '/api/admin/staff'
+    | '/api/admin/upload'
+    | '/api/staff/login'
+    | '/api/staff/logout'
+    | '/api/staff/session'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/content/$resource'
     | '/api/public/media/$'
@@ -368,6 +440,12 @@ export interface RootRouteChildren {
   ArticlesIndexRoute: typeof ArticlesIndexRoute
   DoctorsIndexRoute: typeof DoctorsIndexRoute
   SpecialitiesIndexRoute: typeof SpecialitiesIndexRoute
+  ApiAdminQueryRoute: typeof ApiAdminQueryRoute
+  ApiAdminStaffRoute: typeof ApiAdminStaffRoute
+  ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+  ApiStaffLoginRoute: typeof ApiStaffLoginRoute
+  ApiStaffLogoutRoute: typeof ApiStaffLogoutRoute
+  ApiStaffSessionRoute: typeof ApiStaffSessionRoute
   ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
 }
 
@@ -548,6 +626,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStaffRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/admin/query': {
+      id: '/api/admin/query'
+      path: '/api/admin/query'
+      fullPath: '/api/admin/query'
+      preLoaderRoute: typeof ApiAdminQueryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/staff': {
+      id: '/api/admin/staff'
+      path: '/api/admin/staff'
+      fullPath: '/api/admin/staff'
+      preLoaderRoute: typeof ApiAdminStaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/upload': {
+      id: '/api/admin/upload'
+      path: '/api/admin/upload'
+      fullPath: '/api/admin/upload'
+      preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/staff/login': {
+      id: '/api/staff/login'
+      path: '/api/staff/login'
+      fullPath: '/api/staff/login'
+      preLoaderRoute: typeof ApiStaffLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/staff/logout': {
+      id: '/api/staff/logout'
+      path: '/api/staff/logout'
+      fullPath: '/api/staff/logout'
+      preLoaderRoute: typeof ApiStaffLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/staff/session': {
+      id: '/api/staff/session'
+      path: '/api/staff/session'
+      fullPath: '/api/staff/session'
+      preLoaderRoute: typeof ApiStaffSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/content/$resource': {
       id: '/_authenticated/admin/content/$resource'
       path: '/content/$resource'
@@ -617,6 +737,12 @@ const rootRouteChildren: RootRouteChildren = {
   ArticlesIndexRoute: ArticlesIndexRoute,
   DoctorsIndexRoute: DoctorsIndexRoute,
   SpecialitiesIndexRoute: SpecialitiesIndexRoute,
+  ApiAdminQueryRoute: ApiAdminQueryRoute,
+  ApiAdminStaffRoute: ApiAdminStaffRoute,
+  ApiAdminUploadRoute: ApiAdminUploadRoute,
+  ApiStaffLoginRoute: ApiStaffLoginRoute,
+  ApiStaffLogoutRoute: ApiStaffLogoutRoute,
+  ApiStaffSessionRoute: ApiStaffSessionRoute,
   ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
 }
 export const routeTree = rootRouteImport

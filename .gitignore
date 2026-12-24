@@ -40,3 +40,6 @@ dist-ssr
 node_modules/
 dist/
 .DS_Store
+
+# Locally uploaded media
+data/

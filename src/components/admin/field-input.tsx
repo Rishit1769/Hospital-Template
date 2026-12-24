@@ -45,10 +45,18 @@ function MediaField({
     setBusy(true);
     try {
       const slot = await prepare({ data: { filename: file.name, contentType: file.type } });
-      const { error } = await supabase.storage
-        .from("media")
-        .uploadToSignedUrl(slot.path, slot.token, file, { contentType: file.type });
-      if (error) throw error;
+      const form = new FormData();
+      form.append("path", slot.path);
+      form.append("file", file);
+      const response = await fetch("/api/admin/upload", {
+        method: "POST",
+        credentials: "same-origin",
+        body: form,
+      });
+      if (!response.ok) {
+        const failure = (await response.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(failure?.error ?? "Upload failed");
+      }
       onChange(`/api/public/media/${slot.path}`);
       toast.success("File uploaded. Save to apply it.");
     } catch {
@@ -65,7 +73,13 @@ function MediaField({
         kind === "image" ? (
           <img src={value} alt="" className="h-32 w-48 bg-secondary object-cover" />
         ) : (
-          <video src={value} controls muted preload="none" className="h-32 w-56 bg-secondary object-cover" />
+          <video
+            src={value}
+            controls
+            muted
+            preload="none"
+            className="h-32 w-56 bg-secondary object-cover"
+          />
         )
       ) : null}
       <div className="flex gap-2">
@@ -85,7 +99,12 @@ function MediaField({
             if (file) void upload(file);
           }}
         />
-        <Button type="button" variant="outline" disabled={busy} onClick={() => input.current?.click()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+        >
           {busy ? <Loader2 className="animate-spin" /> : <Upload />}
           Upload
         </Button>
@@ -131,10 +150,26 @@ export function FieldInput({
   let control;
   switch (field.type) {
     case "textarea":
-      control = <Textarea id={id} rows={3} value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <Textarea
+          id={id}
+          rows={3}
+          value={text}
+          required={field.required}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
       break;
     case "longtext":
-      control = <Textarea id={id} rows={12} value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <Textarea
+          id={id}
+          rows={12}
+          value={text}
+          required={field.required}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
       break;
     case "lines":
       control = (
@@ -147,10 +182,25 @@ export function FieldInput({
       );
       break;
     case "number":
-      control = <Input id={id} type="number" value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <Input
+          id={id}
+          type="number"
+          value={text}
+          required={field.required}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
       break;
     case "date":
-      control = <Input id={id} type="date" value={text.slice(0, 10)} onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <Input
+          id={id}
+          type="date"
+          value={text.slice(0, 10)}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
       break;
     case "image":
     case "video":
@@ -158,13 +208,16 @@ export function FieldInput({
       break;
     case "department":
       control = (
-        <Select value={text === "" ? NONE : text} onValueChange={(v) => onChange(v === NONE ? null : v)}>
+        <Select
+          value={text === "" ? NONE : text}
+          onValueChange={(v) => onChange(v === NONE ? null : v)}
+        >
           <SelectTrigger id={id}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NONE}>Not assigned</SelectItem>
-            {(departments.data ?? []).map((d) => (
+            {(departments.data ?? []).map((d: { id: string; name: string }) => (
               <SelectItem key={d.id} value={d.id}>
                 {d.name}
               </SelectItem>
@@ -174,7 +227,14 @@ export function FieldInput({
       );
       break;
     default:
-      control = <Input id={id} value={text} required={field.required} onChange={(e) => onChange(e.target.value)} />;
+      control = (
+        <Input
+          id={id}
+          value={text}
+          required={field.required}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
   }
 
   return (
@@ -190,14 +250,18 @@ export function FieldInput({
 }
 
 /** Turns form values into what the database stores. */
-export function toPayload(fields: Field[], values: Record<string, unknown>): Record<string, unknown> {
+export function toPayload(
+  fields: Field[],
+  values: Record<string, unknown>,
+): Record<string, unknown> {
   const payload: Record<string, unknown> = {};
   for (const field of fields) {
     const raw = values[field.name];
     switch (field.type) {
       case "number": {
         const n = raw === "" || raw == null ? null : Number(raw);
-        payload[field.name] = n == null || Number.isNaN(n) ? (field.required ? 0 : null) : Math.round(n);
+        payload[field.name] =
+          n == null || Number.isNaN(n) ? (field.required ? 0 : null) : Math.round(n);
         break;
       }
       case "boolean":

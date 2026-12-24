@@ -15,4 +15,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Self-hosted on a Node server behind a Cloudflare Tunnel (default is a Cloudflare Worker).
+  nitro: { preset: "node-server" },
 });

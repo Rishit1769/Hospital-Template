@@ -158,11 +158,13 @@ function RequestList({ isAdmin }: { isAdmin: boolean }) {
         </p>
       ) : list.data.rows.length === 0 ? (
         <p className="border border-dashed border-border py-16 text-center text-muted-foreground">
-          {status === "all" ? "No appointment requests yet." : `No requests marked "${statusLabel(status)}".`}
+          {status === "all"
+            ? "No appointment requests yet."
+            : `No requests marked "${statusLabel(status)}".`}
         </p>
       ) : (
         <ul className="grid gap-4">
-          {list.data.rows.map((r) => (
+          {list.data.rows.map((r: Request) => (
             <RequestCard
               key={r.id}
               request={r}
@@ -183,7 +185,11 @@ function RequestList({ isAdmin }: { isAdmin: boolean }) {
             <Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
               Previous
             </Button>
-            <Button variant="outline" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>
+            <Button
+              variant="outline"
+              disabled={page + 1 >= pages}
+              onClick={() => setPage((p) => p + 1)}
+            >
               Next
             </Button>
           </div>
@@ -245,7 +251,9 @@ function RequestCard({
               </a>
             </p>
           ) : null}
-          <p className={`${label} mt-3`}>Received {receivedFormat.format(new Date(r.created_at))}</p>
+          <p className={`${label} mt-3`}>
+            Received {receivedFormat.format(new Date(r.created_at))}
+          </p>
         </div>
         <dl className="grid content-start gap-2 text-sm">
           <div>
@@ -268,7 +276,11 @@ function RequestCard({
           <label htmlFor={`status-${r.id}`} className={label}>
             Status
           </label>
-          <Select value={r.status} onValueChange={(status) => onUpdate({ status })} disabled={saving}>
+          <Select
+            value={r.status}
+            onValueChange={(status) => onUpdate({ status })}
+            disabled={saving}
+          >
             <SelectTrigger id={`status-${r.id}`} className="mt-1">
               <SelectValue />
             </SelectTrigger>
